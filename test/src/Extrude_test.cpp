@@ -215,3 +215,52 @@ TEST(ExtrudeTest, quad_2d)
     // auto ss3 = box->side_set(13);
     // EXPECT_THAT(ss3, testing::ElementsAre(37, 47, 57, 65));
 }
+
+TEST(ExtrudeTest, variable_thicknesses)
+{
+    std::vector<Point> pts2d = {
+        Point(0.0, 0.0),
+        Point(1.0, 0.0),
+        Point(1.0, 1.0),
+        Point(0.0, 1.0)
+    };
+    std::vector<Element> elems2d = {
+        Element::Quad4({ 0, 1, 2, 3 })
+    };
+
+    Mesh square(pts2d, elems2d);
+    square.set_up();
+
+    std::vector<double> thicknesses = { 0.25, 0.5, 0.25 };
+    auto box = extrude(square, Vector(0.0, 0.0, 1.0), thicknesses);
+
+    auto pnts = box->points();
+    ASSERT_EQ(pnts.size(), 16);
+    // Layer 0 (z = 0.0)
+    EXPECT_EQ(pnts[0], Point(0.0, 0.0, 0.0));
+    EXPECT_EQ(pnts[1], Point(1.0, 0.0, 0.0));
+    EXPECT_EQ(pnts[2], Point(1.0, 1.0, 0.0));
+    EXPECT_EQ(pnts[3], Point(0.0, 1.0, 0.0));
+    // Layer 1 (z = 0.25)
+    EXPECT_EQ(pnts[4], Point(0.0, 0.0, 0.25));
+    EXPECT_EQ(pnts[5], Point(1.0, 0.0, 0.25));
+    EXPECT_EQ(pnts[6], Point(1.0, 1.0, 0.25));
+    EXPECT_EQ(pnts[7], Point(0.0, 1.0, 0.25));
+    // Layer 2 (z = 0.75)
+    EXPECT_EQ(pnts[8], Point(0.0, 0.0, 0.75));
+    EXPECT_EQ(pnts[9], Point(1.0, 0.0, 0.75));
+    EXPECT_EQ(pnts[10], Point(1.0, 1.0, 0.75));
+    EXPECT_EQ(pnts[11], Point(0.0, 1.0, 0.75));
+    // Layer 3 (z = 1.0)
+    EXPECT_EQ(pnts[12], Point(0.0, 0.0, 1.0));
+    EXPECT_EQ(pnts[13], Point(1.0, 0.0, 1.0));
+    EXPECT_EQ(pnts[14], Point(1.0, 1.0, 1.0));
+    EXPECT_EQ(pnts[15], Point(0.0, 1.0, 1.0));
+
+    auto elems = box->elements();
+    ASSERT_EQ(elems.size(), 3);
+    EXPECT_EQ(elems[0], Element::Hex8({ 0, 1, 2, 3, 4, 5, 6, 7 }));
+    EXPECT_EQ(elems[1], Element::Hex8({ 4, 5, 6, 7, 8, 9, 10, 11 }));
+    EXPECT_EQ(elems[2], Element::Hex8({ 8, 9, 10, 11, 12, 13, 14, 15 }));
+}
+

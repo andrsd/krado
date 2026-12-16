@@ -123,10 +123,11 @@ extrude(const Mesh & mesh, Vector direction, const std::vector<double> & thickne
     points.reserve(point_stride * (thicknesses.size() + 1));
     for (const auto & pt : mesh.points())
         points.emplace_back(pt);
+    double accumulated_thickness = 0.0;
     for (auto i : make_range(thicknesses.size())) {
-        auto delta = thicknesses[i];
+        accumulated_thickness += thicknesses[i];
         for (const auto & pt : mesh.points()) {
-            auto p = pt + (i + 1) * n * delta;
+            auto p = pt + accumulated_thickness * n;
             points.emplace_back(p);
         }
     }
