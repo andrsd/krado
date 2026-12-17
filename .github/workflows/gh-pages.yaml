@@ -9,6 +9,9 @@ on:
 permissions:
   contents: write
 
+env:
+  MAKEFLAGS: "--jobserver-style=pipe"
+
 jobs:
   build-and-deploy:
     concurrency: ci-${{ github.ref }}
