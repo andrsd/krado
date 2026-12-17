@@ -8,6 +8,9 @@ on:
     branches:
       - main
 
+env:
+  MAKEFLAGS: "--jobserver-style=pipe"
+
 jobs:
   build:
     name: "${{ matrix.os }}, ${{ matrix.name }}, py-${{ matrix.python-version }}"

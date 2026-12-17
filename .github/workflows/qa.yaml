@@ -10,6 +10,9 @@ on:
       - main
       - 3.x
 
+env:
+  MAKEFLAGS: "--jobserver-style=pipe"
+
 jobs:
   check-spdx-tags:
     name: check spdx tags
